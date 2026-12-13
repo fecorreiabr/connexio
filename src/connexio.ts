@@ -9,6 +9,7 @@ import {
     JsonLink,
     JsonNode,
     Layout,
+    LinkId,
     LinkData,
     NodeData,
     NodeId,
@@ -34,7 +35,9 @@ export default function createGraph(containerElem: HTMLElement, options?: Partia
     const api = {
         initGraph,
         addData,
-        removeNode
+        removeNode,
+        removeLink,
+        graph: () => (graph)
     };
 
     return api;
@@ -89,6 +92,12 @@ export default function createGraph(containerElem: HTMLElement, options?: Partia
         graph.removeNode(nodeId);
     }
 
+    function removeLink(linkId: LinkId): void {
+        if (!graph) throw 'Graph not initialized';
+        const link = graph.getLinkById(linkId);
+        if (link) graph.removeLink(link);
+    }
+
     function graphFromJson<X, Y>(
         jsonData: JsonData<X, Y>,
         transformers?: JsonTransformers<NodeData, LinkData, X, Y>
@@ -99,8 +108,7 @@ export default function createGraph(containerElem: HTMLElement, options?: Partia
         ) {
             let graph: Graph<NodeData, LinkData>;
             if (!transformers) {
-                graph = fromJson(jsonData);
-                graph.getNode(1)?.data;
+                graph = fromJson(jsonData, undefined, undefined, { multigraph: true }) as Graph<NodeData, LinkData>;
             } else {
                 graph = fromJson(jsonData, transformers.nodeTransformer, function linkTransform(link: Y): JsonLink<LinkData> {
                     const tLink = transformers.linkTransformer(link);
@@ -112,7 +120,7 @@ export default function createGraph(containerElem: HTMLElement, options?: Partia
                             groupId: hash({ [tLink.fromId]: '', [tLink.toId]: '' }),
                         },
                     };
-                });
+                }, { multigraph: true }) as Graph<NodeData, LinkData>;
             }
 
             return graph;

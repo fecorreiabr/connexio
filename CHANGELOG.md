@@ -2,6 +2,21 @@
 # Change Log
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Added
+
+- Multigraph JSON loading and incremental data preservation.
+- Individual, directed from/to, and from/to plus label link rendering modes.
+- Curved link lanes with stable reciprocal-link distribution and link hit areas.
+- `linktap`, `linkrighttap`, and public `removeLink(linkId)` support.
+- Demo controls and sample parallel, reciprocal, empty-label, and self-links.
+- Optional edge labels centered on paths with independent visibility, transform, typography, and padded background color options.
+
+### Fixed
+
+- Prevented visual link groups and lane pairs from colliding when node IDs or labels contain separator characters or when numeric and string IDs share the same text.
+
 ## [0.3.0] - 2022-08-01
 
 ### Added

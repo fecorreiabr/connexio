@@ -10,9 +10,10 @@ export class PixiGraph extends Application {
     textures?: Record<string, Texture>;
 
     private nodes!: Map<NodeId, PixiNode>; // refs to the nodes drawn on the pixi app
-    private links!: Map<LinkId, PixiLink>; // refs to the links drawn on the pixi app
+    private links!: Map<string, PixiLink>; // refs to the visual link paths drawn on the pixi app
     private nodesContainer!: Container; // container that holds the node graphics
     private linksContainer!: Container; // container that holds the link graphics
+    private linkLabelsContainer!: Container; // container that keeps every link label above every link path
     private targets!: Set<NodeId>; // refs to the node ids that are targets
 
     animationControl?: AnimationControl;
@@ -46,8 +47,11 @@ export class PixiGraph extends Application {
         // link listeners
         this.linksContainer.on('childRemoved', (link: PixiLink) => {
             this.links.delete(link.id);
+            link.destroyLabel();
             link.destroy({ children: true });
         });
+        this.linksContainer.on('linktap', (link: PixiLink, e: InteractionEvent) => this.dispatchLinkEvent('linktap', link, e));
+        this.linksContainer.on('linkrighttap', (link: PixiLink, e: InteractionEvent) => this.dispatchLinkEvent('linkrighttap', link, e));
 
         this.registerGraphChangeEvents();
     }
@@ -116,10 +120,11 @@ export class PixiGraph extends Application {
     private createContainers(): void {
         this.nodesContainer = new Container();
         this.linksContainer = new Container();
+        this.linkLabelsContainer = new Container();
         const mainContainer = new Container();
         mainContainer.interactive = true;
-        mainContainer.addChild(this.linksContainer, this.nodesContainer);
-        this.stage.addChild(this.linksContainer, this.nodesContainer);
+        mainContainer.addChild(this.linksContainer, this.linkLabelsContainer, this.nodesContainer);
+        this.stage.addChild(this.linksContainer, this.linkLabelsContainer, this.nodesContainer);
 
         // Nodes container events
         this.nodesContainer.on('childAdded', (node: PixiNode) => {
@@ -181,10 +186,11 @@ export class PixiGraph extends Application {
     }
 
     private removeLink(graphLink: Link): void {
-        const link = this.links.get(graphLink.data.groupId);
+        const link = this.links.get(this.getVisualKey(graphLink));
         if (link) {
             link.removeGraphLink(graphLink);
         }
+        this.recalculateLinkLanes();
     }
 
     /**
@@ -239,13 +245,60 @@ export class PixiGraph extends Application {
      * @param graphLink link to add
      */
     private addLink(graphLink: Link): void {
-        let link = this.links.get(graphLink.data.groupId);
+        const visualKey = this.getVisualKey(graphLink);
+        let link = this.links.get(visualKey);
         if (link) {
             link.addGraphLink(graphLink);
+            this.recalculateLinkLanes();
             return;
         }
-        link = new PixiLink(graphLink, this.layout, this.config);
+        link = new PixiLink(graphLink, visualKey, this.layout, this.config, this.linkLabelsContainer);
         this.linksContainer.addChild(link);
+        this.recalculateLinkLanes();
+    }
+
+    private getVisualKey(graphLink: Link): string {
+        if (this.config.linkMode === 'fromTo') {
+            return JSON.stringify([
+                'fromTo',
+                this.encodeNodeId(graphLink.fromId),
+                this.encodeNodeId(graphLink.toId),
+            ]);
+        }
+        if (this.config.linkMode === 'fromToLabel') {
+            const label = graphLink.data.label === undefined
+                ? ['undefined']
+                : ['value', graphLink.data.label];
+            return JSON.stringify([
+                'fromToLabel',
+                this.encodeNodeId(graphLink.fromId),
+                this.encodeNodeId(graphLink.toId),
+                label,
+            ]);
+        }
+        return JSON.stringify(['individual', graphLink.id]);
+    }
+
+    private encodeNodeId(nodeId: NodeId): string {
+        return JSON.stringify([typeof nodeId, String(nodeId)]);
+    }
+
+    private recalculateLinkLanes(): void {
+        const pairs = new Map<string, PixiLink[]>();
+        this.links.forEach(link => {
+            const source = this.encodeNodeId(link.sourceId);
+            const target = this.encodeNodeId(link.targetId);
+            const [first, second] = source < target ? [source, target] : [target, source];
+            const canonical = JSON.stringify(['pair', first, second]);
+            const pair = pairs.get(canonical) ?? [];
+            pair.push(link);
+            pairs.set(canonical, pair);
+        });
+
+        pairs.forEach(pair => {
+            pair.sort((a, b) => a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+            pair.forEach((link, index) => link.setLane(index, pair.length));
+        });
     }
 
     /**
@@ -312,6 +365,28 @@ export class PixiGraph extends Application {
         })
     }
 
+    private dispatchLinkEvent(type: 'linktap' | 'linkrighttap', link: PixiLink, e: InteractionEvent): void {
+        const evt = e.data.originalEvent as MouseEvent;
+        evt.preventDefault();
+        const edges = link.linkIds.reduce<Array<{ id: LinkId; data: LinkData }>>((result, id) => {
+            const graphLink = this.layout.graph.getLinkById(id);
+            if (graphLink) result.push({ id: graphLink.id, data: graphLink.data });
+            return result;
+        }, []);
+        if (!edges.length) return;
+        this.dispatchEvent(type, {
+            bubbles: true,
+            detail: {
+                groupId: link.id,
+                sourceId: link.sourceId,
+                targetId: link.targetId,
+                x: evt.clientX,
+                y: evt.clientY,
+                edges
+            }
+        });
+    }
+
     private registerGraphChangeEvents(): void {
         this.layout.graph.on('changed', (changes: GraphChange[]) => {
             changes.forEach(change => {
@@ -321,6 +396,9 @@ export class PixiGraph extends Application {
                         change.link && this.addLink(change.link);
                         this.pinMainNode();
                         // this.stepCounter = 0;
+                        break;
+
+                    case 'update':
                         break;
 
                     case 'remove':

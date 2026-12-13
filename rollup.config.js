@@ -1,9 +1,11 @@
+// import alias from '@rollup/plugin-alias';
 import resolve from '@rollup/plugin-node-resolve';
 import commonjs from '@rollup/plugin-commonjs';
 import { terser } from 'rollup-plugin-terser';
 import ts from 'rollup-plugin-ts';
 import peerDepsExternal from 'rollup-plugin-peer-deps-external';
 import pkg from './package.json';
+// import path from 'path';
 
 export default [
     // browser-friendly UMD build
@@ -23,10 +25,19 @@ export default [
             },
         ],
         plugins: [
+            // alias({
+            //     entries: [
+            //     { find: '@', replacement: path.resolve(__dirname, 'src') }
+            //     ]
+            // }),
             peerDepsExternal(),
             resolve({ browser: true, preferBuiltins: false, dedupe: ['ngraph.graph'] }),
             commonjs(),
             ts({
+                tsconfig: './tsconfig.json',
+                // transpileOnly avoids invoking full TS module resolution/type-checking which
+                // can trigger `path.charCodeAt` errors in some plugin+TS-version combos.
+                transpileOnly: true,
                 hook: {
                     // Always rename declaration files to index.d.ts to avoid emitting two declaration files with identical contents
                     outputPath: (path, kind) => (kind === 'declaration' ? './dist/index.d.ts' : path),
@@ -42,6 +53,6 @@ export default [
             { file: pkg.main, format: 'cjs', sourcemap: true, exports: 'named' },
             { file: pkg.module, format: 'es', sourcemap: true, exports: 'named' },
         ],
-        plugins: [peerDepsExternal(), resolve({ browser: true, preferBuiltins: false, dedupe: ['ngraph.graph'] }), commonjs(), ts({ tsconfig: './tsconfig.json' })],
+    plugins: [peerDepsExternal(), resolve({ browser: true, preferBuiltins: false, dedupe: ['ngraph.graph'] }), commonjs(), ts({ tsconfig: './tsconfig.json', transpileOnly: true })],
     },
 ];
