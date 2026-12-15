@@ -7,6 +7,8 @@ export type NodeType = {
     formatId?: (id: NodeId) => string;
 };
 
+export type LinkMode = 'individual' | 'fromTo' | 'fromToLabel';
+
 export type GraphOptions = {
     actionIconsColor: number;
     backgroundColor: number;
@@ -16,6 +18,15 @@ export type GraphOptions = {
     fontStrokeColor: number;
     labelTransform: ((label: string) => string) | null;
     layout: 'force' | 'fixed';
+    linkMode: LinkMode;
+    linkCurveSpacing: number | null;
+    showLinkLabels: boolean;
+    linkLabelFontFamily: string | null;
+    linkLabelFontSize: number | null;
+    linkLabelColor: number | null;
+    linkLabelStrokeColor: number | null;
+    linkLabelBackgroundColor: number | null;
+    linkLabelTransform: ((label: string) => string) | null;
     nodeColor: number;
     nodeIconColor: number | null;
     nodeSize: number;
@@ -34,7 +45,20 @@ type CalculatedParams = {
     arrowColor: number;
 };
 
-export type GraphConfig = GraphOptions & CalculatedParams;
+export type GraphConfig = Omit<
+    GraphOptions,
+    | 'linkLabelFontFamily'
+    | 'linkLabelFontSize'
+    | 'linkLabelColor'
+    | 'linkLabelStrokeColor'
+    | 'linkLabelBackgroundColor'
+> & {
+    linkLabelFontFamily: string;
+    linkLabelFontSize: number;
+    linkLabelColor: number;
+    linkLabelStrokeColor: number;
+    linkLabelBackgroundColor: number;
+} & CalculatedParams;
 
 export const defaultOptions: GraphOptions = {
     actionIconsColor: 0x0099ff,
@@ -45,6 +69,15 @@ export const defaultOptions: GraphOptions = {
     fontStrokeColor: 0x0099ff,
     labelTransform: null,
     layout: 'force',
+    linkMode: 'individual',
+    linkCurveSpacing: null,
+    showLinkLabels: false,
+    linkLabelFontFamily: null,
+    linkLabelFontSize: null,
+    linkLabelColor: null,
+    linkLabelStrokeColor: null,
+    linkLabelBackgroundColor: null,
+    linkLabelTransform: null,
     nodeColor: 0x0099ff,
     nodeIconColor: null,
     nodeSize: 40,
@@ -62,6 +95,11 @@ export function createConfig(options?: Partial<GraphOptions>): GraphConfig {
     const arrowSize = config.nodeSize / 3;
     return {
         ...config,
+        linkLabelFontFamily: config.linkLabelFontFamily ?? config.fontFamily,
+        linkLabelFontSize: config.linkLabelFontSize ?? config.fontSize,
+        linkLabelColor: config.linkLabelColor ?? config.fontColor,
+        linkLabelStrokeColor: config.linkLabelStrokeColor ?? config.fontStrokeColor,
+        linkLabelBackgroundColor: config.linkLabelBackgroundColor ?? config.backgroundColor,
         arrowColor: calculateArrowColor(config.backgroundColor),
         arrowSize,
         lineHitWidth: arrowSize * 0.68404028665,

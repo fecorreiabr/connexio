@@ -9,8 +9,10 @@ import {
     JsonLink,
     JsonNode,
     Layout,
+    LinkId,
     LinkData,
     NodeData,
+    NodeId,
     PhysicsSettings,
 } from './plugins/ngraph';
 import createFixedLayout from './layout/fixed-layout';
@@ -33,6 +35,9 @@ export default function createGraph(containerElem: HTMLElement, options?: Partia
     const api = {
         initGraph,
         addData,
+        removeNode,
+        removeLink,
+        graph: () => (graph)
     };
 
     return api;
@@ -57,25 +62,40 @@ export default function createGraph(containerElem: HTMLElement, options?: Partia
         globalInput(pixiGraph);
     }
 
-    function addData<X, Y>(jsonData: JsonData<X, Y>): void {
+    function addData<X, Y>(jsonData: JsonData<X, Y>, transformers?: JsonTransformers<NodeData, LinkData, X, Y>): void {
         if (!graph) {
-            initGraph(jsonData);
+            initGraph(jsonData, transformers);
             return;
         }
 
         // generate nodes and links
-        const _graph = graphFromJson(jsonData);
+        const _graph = graphFromJson(jsonData, transformers);
         if (!_graph) throw 'Error when adding data';
 
         // add nodes and links to graph in a 'bulk' update
         graph.beginUpdate();
         _graph.forEachNode(node => {
-            graph.addNode(node.id, node.data);
+            if (!graph.getNode(node.id)) // only add node if it is not already in the graph
+                graph.addNode(node.id, node.data);
         });
         _graph.forEachLink(link => {
             graph.addLink(link.fromId, link.toId, link.data);
         });
         graph.endUpdate();
+    }
+
+    function removeNode(nodeId: NodeId): void {
+        if (!graph) {
+            throw 'Graph not initialized';
+        }
+
+        graph.removeNode(nodeId);
+    }
+
+    function removeLink(linkId: LinkId): void {
+        if (!graph) throw 'Graph not initialized';
+        const link = graph.getLinkById(linkId);
+        if (link) graph.removeLink(link);
     }
 
     function graphFromJson<X, Y>(
@@ -88,8 +108,7 @@ export default function createGraph(containerElem: HTMLElement, options?: Partia
         ) {
             let graph: Graph<NodeData, LinkData>;
             if (!transformers) {
-                graph = fromJson(jsonData);
-                graph.getNode(1)?.data;
+                graph = fromJson(jsonData, undefined, undefined, { multigraph: true }) as Graph<NodeData, LinkData>;
             } else {
                 graph = fromJson(jsonData, transformers.nodeTransformer, function linkTransform(link: Y): JsonLink<LinkData> {
                     const tLink = transformers.linkTransformer(link);
@@ -101,7 +120,7 @@ export default function createGraph(containerElem: HTMLElement, options?: Partia
                             groupId: hash({ [tLink.fromId]: '', [tLink.toId]: '' }),
                         },
                     };
-                });
+                }, { multigraph: true }) as Graph<NodeData, LinkData>;
             }
 
             return graph;

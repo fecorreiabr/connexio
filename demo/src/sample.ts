@@ -19,6 +19,9 @@ export const sample: Sample = {
         { source: 'Justin Wright', sourceId: 2, target: 'Jonathan Wright', targetId: 3, label: 'father' },
         { source: 'Jonathan Wright', sourceId: 3, target: 'Justin Wright', targetId: 2, label: 'son' },
         { source: 'Jonathan Wright', sourceId: 3, target: 'Liam Wright', targetId: 1, label: 'nephew' },
+        { source: 'Jonathan Wright', sourceId: 3, target: 'Liam Wright', targetId: 1, label: 'test' },
+        { source: 'Jonathan Wright', sourceId: 3, target: 'Liam Wright', targetId: 1, label: '' },
+        { source: 'Liam Wright', sourceId: 1, target: 'Liam Wright', targetId: 1, label: 'self' },
         { source: 'Liam Wright', sourceId: 1, target: 'Jonathan Wright', targetId: 3, label: 'uncle' },
         { source: 'Jonathan Wright', sourceId: 3, target: 'Amanda Wright', targetId: 4, label: 'husband' },
         { source: 'Amanda Wright', sourceId: 4, target: 'Jonathan Wright', targetId: 3, label: 'wife' },
@@ -26,6 +29,18 @@ export const sample: Sample = {
         { source: 'Justin Wright', sourceId: 2, target: 'Amanda Wright', targetId: 4, label: 'father_in_law' },
     ],
     targets: [3],
+};
+export const addSample = {
+    nodes: [
+        { id: 6, label: 'Ariana Smith', type: 'Person' },
+        { id: 7, label: 'Colin Lister', type: 'Person' },
+    ],
+    links: [
+        { source: 'Amanda Wright', sourceId: 4, target: 'Ariana Smith', targetId: 6, label: 'sister' },
+        { source: 'Ariana Smith', sourceId: 6, target: 'Amanda Wright', targetId: 4, label: 'sister' },
+        { source: 'Colin Lister', sourceId: 7, target: 'Ariana Smith', targetId: 6, label: 'boyfriend' },
+        { source: 'Ariana Smith', sourceId: 6, target: 'Colin Lister', targetId: 7, label: 'girlfriend' },
+    ]
 };
 
 export const sampleFixed: Sample = {
@@ -44,7 +59,10 @@ export const sampleFixed: Sample = {
         { source: 'Justin Wright', sourceId: 2, target: 'Jonathan Wright', targetId: 3, label: 'father' },
         { source: 'Jonathan Wright', sourceId: 3, target: 'Justin Wright', targetId: 2, label: 'son' },
         { source: 'Jonathan Wright', sourceId: 3, target: 'Liam Wright', targetId: 1, label: 'nephew' },
+        { source: 'Jonathan Wright', sourceId: 3, target: 'Liam Wright', targetId: 1, label: 'test' },
+        { source: 'Jonathan Wright', sourceId: 3, target: 'Liam Wright', targetId: 1, label: '' },
         { source: 'Liam Wright', sourceId: 1, target: 'Jonathan Wright', targetId: 3, label: 'uncle' },
+        { source: 'Liam Wright', sourceId: 1, target: 'Liam Wright', targetId: 1, label: 'self' },
         { source: 'Jonathan Wright', sourceId: 3, target: 'Amanda Wright', targetId: 4, label: 'husband' },
         { source: 'Amanda Wright', sourceId: 4, target: 'Jonathan Wright', targetId: 3, label: 'wife' },
         { source: 'Amanda Wright', sourceId: 4, target: 'Justin Wright', targetId: 2, label: 'daughter_in_law' },

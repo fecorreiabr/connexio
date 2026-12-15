@@ -31,8 +31,20 @@ type NodeEventDetail<T extends NodeData = NodeData> = {
     y: number;
 };
 
+type LinkEventDetail<T extends LinkData = LinkData> = {
+    groupId: string;
+    sourceId: NodeId;
+    targetId: NodeId;
+    x: number;
+    y: number;
+    edges: {
+        id: LinkId;
+        data: T;
+    }[]
+};
+
 type GraphChange = {
-    changeType: 'add' | 'remove';
+    changeType: 'add' | 'remove' | 'update';
     node?: Node;
     link?: Link;
 }
@@ -49,7 +61,7 @@ export {
     NodeId,
     NodeData,
     NodeEventDetail,
-    // NodeListener,
+    LinkEventDetail,
     Layout,
     PhysicsSettings,
     Vector,

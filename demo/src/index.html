@@ -1,6 +1,40 @@
 <!DOCTYPE html>
 <html>
     <body>
-        <div id="label" style="position: absolute"></div>
+        <div id="label" style="position: absolute">
+            <span></span>
+            <a id="btnRemove" href="#"></a>
+        </div>
+        <button id="btnAdd" style="position: absolute; top: 20px; left: 20px;">Add data</button>
+        <select id="linkMode" style="position: absolute; top: 50px; left: 20px;">
+            <option value="individual">Individual</option>
+            <option value="fromTo">From/to</option>
+            <option value="fromToLabel">From/to and label</option>
+        </select>
+        <label style="position: absolute; top: 80px; left: 20px;">
+            <input id="showLinkLabels" type="checkbox">
+            Show link labels
+        </label>
+        <label style="position: absolute; top: 110px; left: 20px;">
+            Label font
+            <select id="linkLabelFontFamily">
+                <option value="Arial">Arial</option>
+                <option value="Georgia">Georgia</option>
+                <option value="Courier New">Courier New</option>
+            </select>
+        </label>
+        <label style="position: absolute; top: 140px; left: 20px;">
+            Label size
+            <input id="linkLabelFontSize" type="number" min="8" max="32" step="1">
+        </label>
+        <label style="position: absolute; top: 170px; left: 20px;">
+            Label background
+            <select id="linkLabelBackgroundColor">
+                <option value="default">Match graph</option>
+                <option value="ffffff">White</option>
+                <option value="000000">Black</option>
+                <option value="ffeb3b">Yellow</option>
+            </select>
+        </label>
     </body>
 </html>

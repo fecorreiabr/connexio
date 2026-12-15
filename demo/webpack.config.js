@@ -12,6 +12,9 @@ module.exports = {
     resolve: {
         // Add ".ts" and ".tsx" as resolvable extensions.
         extensions: ['.ts', '.tsx', '.js'],
+        alias: {
+            '@': path.resolve(__dirname, '../src'),
+        },
     },
     module: {
         rules: [
