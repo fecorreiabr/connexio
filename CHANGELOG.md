@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 - `linktap`, `linkrighttap`, and public `removeLink(linkId)` support.
 - Demo controls and sample parallel, reciprocal, empty-label, and self-links.
 - Optional edge labels centered on paths with independent visibility, transform, typography, and padded background color options.
+- Added Jest unit and integration tests for configuration, hashing, fixed layout, graph operations, link grouping, lanes, and interaction events; configured CI to run tests, type-checks, and the library build.
 
 ### Fixed
 

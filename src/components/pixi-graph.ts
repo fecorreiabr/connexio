@@ -3,6 +3,7 @@ import { Graph, GraphChange, Layout, Link, LinkData, LinkId, Node, NodeData, Nod
 import { Application, Container, InteractionEvent, Texture } from '@/plugins/pixijs';
 import { PixiLink } from './pixi-link';
 import { PixiNode } from './pixi-node';
+import { getGeometricPairKey, getVisualLinkKey } from './link-keys';
 
 export class PixiGraph extends Application {
     config: GraphConfig;
@@ -186,7 +187,7 @@ export class PixiGraph extends Application {
     }
 
     private removeLink(graphLink: Link): void {
-        const link = this.links.get(this.getVisualKey(graphLink));
+        const link = this.links.get(getVisualLinkKey(graphLink, this.config.linkMode));
         if (link) {
             link.removeGraphLink(graphLink);
         }
@@ -245,7 +246,7 @@ export class PixiGraph extends Application {
      * @param graphLink link to add
      */
     private addLink(graphLink: Link): void {
-        const visualKey = this.getVisualKey(graphLink);
+        const visualKey = getVisualLinkKey(graphLink, this.config.linkMode);
         let link = this.links.get(visualKey);
         if (link) {
             link.addGraphLink(graphLink);
@@ -257,39 +258,10 @@ export class PixiGraph extends Application {
         this.recalculateLinkLanes();
     }
 
-    private getVisualKey(graphLink: Link): string {
-        if (this.config.linkMode === 'fromTo') {
-            return JSON.stringify([
-                'fromTo',
-                this.encodeNodeId(graphLink.fromId),
-                this.encodeNodeId(graphLink.toId),
-            ]);
-        }
-        if (this.config.linkMode === 'fromToLabel') {
-            const label = graphLink.data.label === undefined
-                ? ['undefined']
-                : ['value', graphLink.data.label];
-            return JSON.stringify([
-                'fromToLabel',
-                this.encodeNodeId(graphLink.fromId),
-                this.encodeNodeId(graphLink.toId),
-                label,
-            ]);
-        }
-        return JSON.stringify(['individual', graphLink.id]);
-    }
-
-    private encodeNodeId(nodeId: NodeId): string {
-        return JSON.stringify([typeof nodeId, String(nodeId)]);
-    }
-
     private recalculateLinkLanes(): void {
         const pairs = new Map<string, PixiLink[]>();
         this.links.forEach(link => {
-            const source = this.encodeNodeId(link.sourceId);
-            const target = this.encodeNodeId(link.targetId);
-            const [first, second] = source < target ? [source, target] : [target, source];
-            const canonical = JSON.stringify(['pair', first, second]);
+            const canonical = getGeometricPairKey(link.sourceId, link.targetId);
             const pair = pairs.get(canonical) ?? [];
             pair.push(link);
             pairs.set(canonical, pair);

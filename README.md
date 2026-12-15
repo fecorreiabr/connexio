@@ -34,6 +34,14 @@ labels or graph data. `linkLabelBackgroundColor` accepts a color number or
 `null` to inherit `backgroundColor`; a 2 px inset margin is drawn around the
 label to keep the link stroke from running through the text.
 
+## Development
+
+Run the automated test suite with `npm test`. Type-check the library and tests
+with `npx tsc --noEmit` and `npx tsc --noEmit -p tsconfig.test.json`, then build
+the distributable with `npm run build`. Unit and integration tests do not require
+WebGL; renderer appearance and browser-specific interactions should also be
+checked in the demo.
+
 
 License
 ============
