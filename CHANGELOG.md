@@ -17,6 +17,15 @@ All notable changes to this project will be documented in this file.
 
 - Prevented visual link groups and lane pairs from colliding when node IDs or labels contain separator characters or when numeric and string IDs share the same text.
 
+### Changed
+
+- Marked the internal demo package as private; retained its `0.1.0` version because it has no independent release history.
+
+### Security
+
+- Updated vulnerable build and development dependencies in the library and demo; replaced the deprecated `rollup-plugin-terser` with `@rollup/plugin-terser`.
+- Upgraded `webpack-dev-server` and `webpack-cli` to 6.x while retaining webpack 5, patched the `css-what` dependency chain, and set the demo's minimum Node.js version to 22.15.0.
+
 ## [0.3.0] - 2022-08-01
 
 ### Added

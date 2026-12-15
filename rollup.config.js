@@ -1,7 +1,7 @@
 // import alias from '@rollup/plugin-alias';
 import resolve from '@rollup/plugin-node-resolve';
 import commonjs from '@rollup/plugin-commonjs';
-import { terser } from 'rollup-plugin-terser';
+import terser from '@rollup/plugin-terser';
 import ts from 'rollup-plugin-ts';
 import peerDepsExternal from 'rollup-plugin-peer-deps-external';
 import pkg from './package.json';
